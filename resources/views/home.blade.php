@@ -34,7 +34,7 @@
                 {{-- Card header bar --}}
                 <div class="bg-black px-6 py-3 flex items-center justify-between">
                     <span class="text-yellow-300 text-xs font-bold uppercase tracking-widest">
-                        BRUTAL RPS
+                        ROCK-PAPER-SCISSORS
                     </span>
                     <a href="{{ route('game.history') }}" class="text-yellow-300 hover:text-white text-xs font-bold uppercase tracking-widest transition-colors duration-100">
                         🏆 BATTLE LOGS
