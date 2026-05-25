@@ -15,4 +15,6 @@ Route::get('/win', [GameController::class, 'win'])->name('game.win');
 
 Route::get('/lose', [GameController::class, 'lose'])->name('game.lose');
 
+Route::get('/history', [GameController::class, 'history'])->name('game.history');
+
 Route::post('/restart', [GameController::class, 'restart'])->name('game.restart');

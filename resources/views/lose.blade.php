@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>RPS | You Lost 💀</title>
+        <title>You Lost 💀</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,18 +90,27 @@
                     Skill issue.
                 </p>
 
-                {{-- Try again button --}}
-                <form method="POST" action="{{ route('game.restart') }}">
-                    @csrf
-                    <button
-                        id="try-again-btn"
-                        type="submit"
-                        class="w-full bg-yellow-300 text-black font-['Black_Han_Sans',sans-serif] text-2xl md:text-3xl uppercase tracking-wider py-5 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,0.4)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,0.4)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-100 flex items-center justify-center gap-3"
+                <div class="flex flex-col gap-4">
+                    <a
+                        href="{{ route('game.history') }}"
+                        class="w-full bg-white hover:bg-yellow-300 text-black font-['Black_Han_Sans',sans-serif] text-2xl uppercase tracking-wider py-4 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-100 flex items-center justify-center gap-3"
                     >
-                        <span>TRY AGAIN</span>
-                        <span>↺</span>
-                    </button>
-                </form>
+                        <span>🏆 VIEW BATTLE LOGS</span>
+                    </a>
+
+                    {{-- Try again button --}}
+                    <form method="POST" action="{{ route('game.restart') }}">
+                        @csrf
+                        <button
+                            id="try-again-btn"
+                            type="submit"
+                            class="w-full bg-yellow-300 text-black font-['Black_Han_Sans',sans-serif] text-2xl md:text-3xl uppercase tracking-wider py-5 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,0.4)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,0.4)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-100 flex items-center justify-center gap-3"
+                        >
+                            <span>TRY AGAIN</span>
+                            <span>↺</span>
+                        </button>
+                    </form>
+                </div>
 
             </div>
         </div>

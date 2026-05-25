@@ -32,20 +32,27 @@
             <div class="relative z-10 bg-white border-4 border-black shadow-[12px_12px_0px_0px_#000] max-w-2xl w-full">
 
                 {{-- Card header bar --}}
-                <div class="bg-black px-6 py-3 flex items-center gap-2"></div>
+                <div class="bg-black px-6 py-3 flex items-center justify-between">
+                    <span class="text-yellow-300 text-xs font-bold uppercase tracking-widest">
+                        BRUTAL RPS
+                    </span>
+                    <a href="{{ route('game.history') }}" class="text-yellow-300 hover:text-white text-xs font-bold uppercase tracking-widest transition-colors duration-100">
+                        🏆 BATTLE LOGS
+                    </a>
+                </div>
 
                 <div class="p-8 md:p-12">
 
                     {{-- Headline --}}
-                    <h1 class="font-['Black_Han_Sans',sans-serif] text-5xl md:text-7xl leading-none uppercase mb-6">
+                    <h1 class="font-['Black_Han_Sans',sans-serif] text-5xl md:text-7xl leading-none uppercase mb-8">
                         <span class="text-black">ROCK</span>
                         <span class="bg-black text-yellow-300 px-2">PAPER</span>
                         <span class="text-black">SCISSORS</span>
                     </h1>
 
-                    <form id="start-game-form" action="/start" method="POST">
+                    <form id="start-game-form" action="{{ route('game.start') }}" method="POST" class="flex flex-col gap-6">
                         @csrf
-                        {{-- CTA Button --}}
+
                         <button
                             id="start-game-btn"
                             type="submit"

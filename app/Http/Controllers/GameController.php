@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GameMatches;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,8 +17,8 @@ class GameController extends Controller
     private const CHOICES = ['rock', 'paper', 'scissors'];
 
     private const WIN_CONDITION = [
-        'rock'     => 'scissors',
-        'paper'    => 'rock',
+        'rock' => 'scissors',
+        'paper' => 'rock',
         'scissors' => 'paper',
     ];
 
@@ -26,14 +27,33 @@ class GameController extends Controller
         return view('home');
     }
 
-    public function start(): RedirectResponse
+    public function history(): View
+    {
+        $matches = GameMatches::latest('created_at')->paginate(10);
+        $totalGames = GameMatches::count('id');
+        $totalWins = GameMatches::wins()->count('id');
+        $totalLosses = GameMatches::losses()->count('id');
+        $winRate = $totalGames > 0 ? round(($totalWins / $totalGames) * 100) : 0;
+
+        return view('history', [
+            'matches' => $matches,
+            'stats' => [
+                'total' => $totalGames,
+                'wins' => $totalWins,
+                'losses' => $totalLosses,
+                'win_rate' => $winRate,
+            ],
+        ]);
+    }
+
+    public function start(Request $request): RedirectResponse
     {
         session(['game' => [
             'current_round' => 1,
-            'max_rounds'    => self::MAX_ROUND,
-            'needed_wins'   => self::NEEDED_WINS,
-            'score'         => ['player' => 0, 'bot' => 0],
-            'history'       => [],
+            'max_rounds' => self::MAX_ROUND,
+            'needed_wins' => self::NEEDED_WINS,
+            'score' => ['player' => 0, 'bot' => 0],
+            'history' => [],
         ]]);
 
         return redirect()->route('game.play');
@@ -58,10 +78,10 @@ class GameController extends Controller
             'choice' => ['required', Rule::in(self::CHOICES)],
         ]);
 
-        $game         = session('game');
+        $game = session('game');
         $playerChoice = $validated['choice'];
-        $botChoice    = self::CHOICES[array_rand(self::CHOICES)];
-        $winner       = $this->determineWinner($playerChoice, $botChoice);
+        $botChoice = self::CHOICES[array_rand(self::CHOICES)];
+        $winner = $this->determineWinner($playerChoice, $botChoice);
 
         if ($winner === 'player') {
             $game['score']['player']++;
@@ -70,9 +90,9 @@ class GameController extends Controller
         }
 
         $game['history'][] = [
-            'round'  => $game['current_round'],
+            'round' => $game['current_round'],
             'player' => $playerChoice,
-            'bot'    => $botChoice,
+            'bot' => $botChoice,
             'winner' => $winner,
         ];
 
@@ -97,7 +117,15 @@ class GameController extends Controller
             return redirect()->route('home');
         }
 
-        return view('win', ['game' => session('game')]);
+        $game = session('game');
+
+        if (empty($game['saved'])) {
+            $this->saveGameMatch($game, 'win');
+            $game['saved'] = true;
+            session(['game' => $game]);
+        }
+
+        return view('win', ['game' => $game]);
     }
 
     public function lose(): View|RedirectResponse
@@ -106,7 +134,15 @@ class GameController extends Controller
             return redirect()->route('home');
         }
 
-        return view('lose', ['game' => session('game')]);
+        $game = session('game');
+
+        if (empty($game['saved'])) {
+            $this->saveGameMatch($game, 'lose');
+            $game['saved'] = true;
+            session(['game' => $game]);
+        }
+
+        return view('lose', ['game' => $game]);
     }
 
     public function restart(): RedirectResponse
@@ -114,6 +150,17 @@ class GameController extends Controller
         session()->forget('game');
 
         return redirect()->route('home');
+    }
+
+    private function saveGameMatch(array $game, string $result): GameMatches
+    {
+        return GameMatches::create([
+            'player_score' => $game['score']['player'],
+            'bot_score' => $game['score']['bot'],
+            'rounds_played' => count($game['history']),
+            'result' => $result,
+            'history' => $game['history'],
+        ]);
     }
 
     /** @return 'player'|'bot'|'draw' */
